@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Log4j2 cho PIMs. Thư mục log: LOG_DIR (mặc định ./logs). Mức log của vn.pims: LOG_LEVEL (mặc định DEBUG; production nên dùng INFO; LOG_SQL_LEVEL=DEBUG ghi thêm từng câu SQL). -->
+<Configuration status="WARN">
+    <Properties>
+        <Property name="LOG_DIR">${env:LOG_DIR:-./logs}</Property>
+        <Property name="LOG_LEVEL">${env:LOG_LEVEL:-DEBUG}</Property>
+        <Property name="PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{requestId}] [u:%X{userId}] %logger{1} - %msg%n%throwable</Property>
+    </Properties>
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${PATTERN}"/>
+        </Console>
+        <RollingFile name="File" fileName="${LOG_DIR}/pims.log"
+                     filePattern="${LOG_DIR}/pims-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="20 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+    </Appenders>
+    <Loggers>
+        <!-- Log nghiệp vụ của PIMs -->
+        <Logger name="vn.pims" level="${LOG_LEVEL}" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+        </Logger>
+        <Root level="WARN">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+        </Root>
+        <Logger name="org.springframework.boot.web.embedded.tomcat" level="INFO"/>
+        <Logger name="org.springframework.boot.SpringApplication" level="INFO"/>
+        <Logger name="org.flywaydb" level="INFO"/>
+        <!-- SQL do Hibernate sinh (không kèm tham số): đặt LOG_SQL_LEVEL=DEBUG để xem. -->
+        <Logger name="org.hibernate.SQL" level="${env:LOG_SQL_LEVEL:-WARN}"/>
+    </Loggers>
+</Configuration>

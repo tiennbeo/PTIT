@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: pims-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/pims}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    # Schema do Flyway quản lý. Mặc định none để Hibernate không tự tạo lại FOREIGN KEY đã gỡ ở V4
+    # (liên kết theo ID do service kiểm tra). Đặt DDL_AUTO=update nếu thật sự cần Hibernate đồng bộ cột.
+    hibernate:
+      ddl-auto: ${DDL_AUTO:none}
+    open-in-view: false
+    properties:
+      hibernate:
+        # Unique constraint do DataInitializer tạo (CREATE UNIQUE INDEX IF NOT EXISTS) để không bị trùng.
+        schema_update:
+          unique_constraint_strategy: SKIP
+  jackson:
+    time-zone: UTC
+  # DB đã có sẵn (do Hibernate tạo, chưa có flyway_schema_history) được đánh dấu là V1 rồi chạy V2 trở đi.
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 1
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+server:
+  port: ${PORT:8081}
+  address: 0.0.0.0
+  error:
+    include-stacktrace: never
+app:
+  jwt-secret: ${JWT_SECRET:Ptit@1234567Ptit@1234567Ptit@1234567}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:8088}
+  secure-cookie: ${SECURE_COOKIE:false}
+  # Thư mục lưu tệp đính kèm đầu việc: nằm ngoài vùng public, tên tệp do hệ thống sinh.
+  storage-dir: ${STORAGE_DIR:./data/attachments}
+  max-upload-bytes: ${MAX_UPLOAD_BYTES:10485760}
+  # Job theo lịch: poll-ms = chu kỳ kiểm tra lịch trong DB; stale-minutes = sau bao lâu không có nhịp tim thì giải phóng lượt RUNNING.
+  jobs:
+    enabled: ${JOBS_ENABLED:true}
+    poll-ms: ${JOBS_POLL_MS:30000}
+    stale-minutes: ${JOBS_STALE_MINUTES:10}
+  demo-seed: ${DEMO_SEED:true}
+  demo-password: ${DEMO_PASSWORD:Demo@12345}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
