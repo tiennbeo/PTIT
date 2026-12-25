@@ -1,0 +1,214 @@
+/* Toast Notification – đồng bộ phong cách Crystal Enterprise. */
+.pims-toast-viewport {
+  --toast-text: var(--pims-text, #0f172a);
+  --toast-text-2: #475569;
+  --toast-success: var(--pims-success, #16a34a);
+  --toast-error: var(--pims-error, #dc2626);
+  --toast-warning: var(--pims-warning, #f59e0b);
+  --toast-info: var(--pims-info, #2563eb);
+
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  /* Trên Modal (1000), Drawer (1000), message/notification của antd (2010/2050). */
+  z-index: var(--pims-z-toast, 2100);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(380px, calc(100vw - 48px));
+  /* Vùng trống giữa các thông báo không chặn click vào trang. */
+  pointer-events: none;
+}
+
+.pims-toast {
+  --toast-accent: var(--toast-info);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: start;
+  padding: 14px 12px 18px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(184, 200, 224, 0.7);
+  box-shadow:
+    0 18px 40px -16px rgba(7, 27, 61, 0.32),
+    0 2px 6px rgba(7, 27, 61, 0.06);
+  overflow: hidden;
+  pointer-events: auto;
+  font-family: inherit;
+  color: var(--toast-text);
+  animation: pims-toast-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.pims-toast.is-leaving {
+  animation: pims-toast-out 240ms ease-in both;
+  pointer-events: none;
+}
+
+.pims-toast--success {
+  --toast-accent: var(--toast-success);
+}
+.pims-toast--error {
+  --toast-accent: var(--toast-error);
+}
+.pims-toast--warning {
+  --toast-accent: var(--toast-warning);
+}
+.pims-toast--info {
+  --toast-accent: var(--toast-info);
+}
+
+.pims-toast__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 18px;
+  color: var(--toast-accent);
+  /* Nền nhạt cùng tông với màu loại thông báo (dòng đầu cho trình duyệt cũ). */
+  background: #f1f5f9;
+  background: color-mix(in srgb, var(--toast-accent) 12%, white);
+}
+
+.pims-toast__body {
+  padding-top: 1px;
+}
+.pims-toast__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.pims-toast__message {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--toast-text-2);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pims-toast__close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -2px -2px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.pims-toast__close:hover {
+  background: #f1f5f9;
+  color: var(--toast-text);
+}
+.pims-toast__close:focus-visible {
+  outline: 2px solid var(--toast-info);
+  outline-offset: 1px;
+}
+
+.pims-toast__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--toast-accent);
+  opacity: 0.85;
+  transform-origin: left center;
+  animation: pims-toast-progress var(--toast-duration, 5000ms) linear forwards;
+}
+/* Tạm dừng đếm thời gian khi rê chuột hoặc focus bàn phím vào thông báo. */
+.pims-toast:hover .pims-toast__progress,
+.pims-toast:focus-within .pims-toast__progress,
+.pims-toast.is-leaving .pims-toast__progress {
+  animation-play-state: paused;
+}
+
+@keyframes pims-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pims-toast-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+@keyframes pims-toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes pims-toast-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pims-toast-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Giảm chuyển động: chỉ mờ dần, không trượt. Thanh thời gian vẫn chạy để tự đóng. */
+@media (prefers-reduced-motion: reduce) {
+  .pims-toast {
+    animation: pims-toast-fade-in 150ms linear both;
+  }
+  .pims-toast.is-leaving {
+    animation: pims-toast-fade-out 150ms linear both;
+  }
+  .pims-toast__close {
+    transition: none;
+  }
+}
+
+/* Mobile: chiếm gần hết chiều ngang, vẫn ở phía dưới. */
+@media (max-width: 600px) {
+  .pims-toast-viewport {
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    gap: 8px;
+  }
+  .pims-toast {
+    padding: 12px 10px 16px 12px;
+  }
+  .pims-toast__message {
+    -webkit-line-clamp: 3;
+  }
+}

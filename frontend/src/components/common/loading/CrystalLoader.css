@@ -1,0 +1,364 @@
+/*
+ * Crystal Orbit Loading – đồng bộ phong cách Crystal Enterprise.
+ * Kích thước mọi vòng tính theo --cl-logo nên đổi size là đủ.
+ */
+.crystal-loader {
+  --cl-navy: var(--pims-navy, #071b3d);
+  --cl-royal: var(--pims-royal, #0047ff);
+  --cl-cyan: var(--pims-cyan, #00a8ff);
+  --cl-orange: var(--pims-orange, #ff7a00);
+  --cl-bg: var(--pims-bg, #f0f5ff);
+  --cl-white: #ffffff;
+  --cl-muted: #5b6b85;
+
+  --cl-inner: calc(var(--cl-logo) * 1.24); /* lớn hơn logo ~24–30px */
+  --cl-outer: calc(var(--cl-inner) + var(--cl-logo) * 0.18); /* lớn hơn vòng trong ~20px */
+  --cl-ring: max(2px, calc(var(--cl-logo) * 0.022)); /* viền 2–3px */
+  --cl-delay: 0ms;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Be Vietnam Pro", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Hiện sau delay; "both" giữ opacity 0 trong lúc chờ. */
+  animation: crystal-loader-in 260ms ease-out var(--cl-delay) both;
+}
+.crystal-loader.is-leaving {
+  animation: crystal-loader-out 300ms ease-in both;
+  pointer-events: none;
+}
+
+.crystal-loader__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* ---------- Orbit ---------- */
+.crystal-loader__orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* Bằng vòng halo ngoài cùng, cộng khoảng đệm cho quầng sáng, để chữ bên dưới không chạm vòng. */
+  width: calc(var(--cl-outer) + var(--cl-logo) * 0.16);
+  height: calc(var(--cl-outer) + var(--cl-logo) * 0.16);
+  margin-bottom: calc(var(--cl-logo) * 0.12);
+  flex-shrink: 0;
+}
+.crystal-loader__orbit {
+  /* Ô lưới cố định bằng khung, nội dung lớn hơn không đẩy lệch tâm. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.crystal-loader__orbit > * {
+  grid-area: 1 / 1;
+}
+
+/* Crystal Glow: quầng sáng mềm sau logo, tăng giảm nhẹ.
+   Định vị tuyệt đối, căn giữa bằng inset âm vì rộng hơn khung orbit. */
+.crystal-loader__glow {
+  position: absolute;
+  inset: calc((var(--cl-outer) + var(--cl-logo) * 0.16 - var(--cl-outer) * 1.35) / 2);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(0, 168, 255, 0.22) 38%,
+    rgba(0, 71, 255, 0.1) 58%,
+    rgba(0, 71, 255, 0) 72%
+  );
+  animation: crystal-glow 2.6s ease-in-out infinite;
+}
+
+/* Vòng tròn bán trong suốt tạo chiều sâu. */
+.crystal-loader__halo {
+  width: calc(var(--cl-outer) + var(--cl-logo) * 0.16);
+  height: calc(var(--cl-outer) + var(--cl-logo) * 0.16);
+  border-radius: 50%;
+  border: 1px solid rgba(0, 71, 255, 0.1);
+  box-shadow:
+    inset 0 0 0 calc(var(--cl-logo) * 0.08) rgba(255, 255, 255, 0.35),
+    0 0 calc(var(--cl-logo) * 0.25) rgba(0, 168, 255, 0.08);
+}
+
+.crystal-loader__ring {
+  position: relative;
+  border-radius: 50%;
+  will-change: transform;
+}
+/* Dải gradient mảnh: conic-gradient + mask hình vành khuyên. */
+.crystal-loader__ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--cl-ring) - 0.5px),
+    #000 calc(100% - var(--cl-ring))
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--cl-ring) - 0.5px),
+    #000 calc(100% - var(--cl-ring))
+  );
+}
+/* Điểm sáng ở đầu vòng xoay (nằm ở đỉnh, nơi gradient sáng nhất). */
+.crystal-loader__ring::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--cl-ring) / 2);
+  left: 50%;
+  width: calc(var(--cl-ring) * 2.2);
+  height: calc(var(--cl-ring) * 2.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--cl-white);
+}
+
+/* Vòng trong: cobalt → cyan, xoay thuận 1.8s. */
+.crystal-loader__ring--inner {
+  width: var(--cl-inner);
+  height: var(--cl-inner);
+  animation: crystal-spin 1.8s linear infinite;
+}
+.crystal-loader__ring--inner::before {
+  background: conic-gradient(
+    from 0deg,
+    rgba(0, 71, 255, 0) 0deg,
+    rgba(0, 71, 255, 0) 40deg,
+    rgba(0, 71, 255, 0.25) 130deg,
+    var(--cl-royal) 260deg,
+    var(--cl-cyan) 360deg
+  );
+}
+.crystal-loader__ring--inner::after {
+  box-shadow:
+    0 0 6px 1px var(--cl-cyan),
+    0 0 14px 2px rgba(0, 168, 255, 0.45);
+}
+
+/* Vòng ngoài: cam thương hiệu → xanh dương, xoay ngược 3s; đầu vòng ở đỉnh. */
+.crystal-loader__ring--outer {
+  width: var(--cl-outer);
+  height: var(--cl-outer);
+  animation: crystal-spin 3s linear infinite reverse;
+}
+.crystal-loader__ring--outer::before {
+  background: conic-gradient(
+    from 0deg,
+    var(--cl-orange) 0deg,
+    rgba(255, 122, 0, 0.75) 40deg,
+    var(--cl-royal) 150deg,
+    rgba(0, 71, 255, 0.15) 270deg,
+    rgba(0, 71, 255, 0) 330deg
+  );
+}
+.crystal-loader__ring--outer::after {
+  box-shadow:
+    0 0 6px 1px var(--cl-orange),
+    0 0 14px 2px rgba(255, 122, 0, 0.4);
+}
+
+/* Logo luôn đứng yên đúng hướng, chỉ "thở" nhẹ. */
+.crystal-loader__logo {
+  position: relative;
+  display: block;
+  width: var(--cl-logo);
+  height: var(--cl-logo);
+  object-fit: contain;
+  /* Ảnh có nền trắng ở 4 góc; bo tròn để chỉ giữ huy hiệu. */
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 calc(var(--cl-logo) * 0.03) rgba(255, 255, 255, 0.9),
+    0 calc(var(--cl-logo) * 0.08) calc(var(--cl-logo) * 0.28) rgba(0, 71, 255, 0.28),
+    0 0 calc(var(--cl-logo) * 0.3) rgba(0, 168, 255, 0.25);
+  user-select: none;
+  animation: crystal-breathe 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* ---------- Văn bản ---------- */
+.crystal-loader__brand {
+  margin: calc(var(--cl-logo) * 0.1) 0 0;
+  font-size: clamp(22px, calc(var(--cl-logo) * 0.3), 36px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  color: var(--cl-navy);
+}
+.crystal-loader__message {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--cl-muted);
+}
+.crystal-loader__dots {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 4px;
+}
+.crystal-loader__dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: crystal-dot 1.2s ease-in-out infinite;
+}
+.crystal-loader__dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.crystal-loader__dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* ---------- Biến thể ---------- */
+.crystal-loader--fullscreen,
+.crystal-loader--overlay {
+  position: fixed;
+  inset: 0;
+  padding: 24px;
+  overflow: hidden;
+}
+.crystal-loader--fullscreen {
+  /* Trên toàn bộ giao diện khi khởi động. */
+  z-index: var(--pims-z-fullscreen-loader, 2300);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 60% 50% at 85% 10%, rgba(0, 168, 255, 0.12), rgba(0, 168, 255, 0) 70%),
+    radial-gradient(ellipse 60% 50% at 10% 95%, rgba(0, 71, 255, 0.1), rgba(0, 71, 255, 0) 70%),
+    linear-gradient(160deg, var(--cl-white) 0%, var(--cl-bg) 55%, #e3ecff 100%);
+  /* Nền hiện ngay (không trì hoãn) để không lộ trang chưa sẵn sàng; chỉ phần nội dung trì hoãn. */
+  animation: none;
+}
+.crystal-loader--fullscreen .crystal-loader__content {
+  animation: crystal-loader-in 260ms ease-out var(--cl-delay) both;
+}
+.crystal-loader--fullscreen.is-leaving {
+  animation: crystal-loader-out 320ms ease-in both;
+}
+.crystal-loader--fullscreen .crystal-loader__message {
+  font-size: 15px;
+}
+
+.crystal-loader--overlay {
+  /* Trên Modal/Drawer (1000), dưới Toast (2100) để vẫn đọc được thông báo lỗi. */
+  z-index: var(--pims-z-overlay-loader, 2000);
+  background: rgba(240, 245, 255, 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  cursor: progress;
+}
+
+.crystal-loader--inline {
+  width: 100%;
+  /* Chiều cao cố định theo kích thước loader để không gây nhảy bố cục. */
+  min-height: calc(var(--cl-outer) * 1.35 + 72px);
+  padding: 28px 16px;
+}
+.crystal-loader--inline .crystal-loader__message {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+/* Trình duyệt không hỗ trợ backdrop-filter: tăng độ đục của lớp phủ. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .crystal-loader--overlay {
+    background: rgba(240, 245, 255, 0.9);
+  }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes crystal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes crystal-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+@keyframes crystal-glow {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+@keyframes crystal-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@keyframes crystal-loader-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes crystal-loader-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Giảm chuyển động: bỏ nhịp thở/ánh sáng/ba chấm, vòng xoay chậm lại (vẫn cho biết đang tải). */
+@media (prefers-reduced-motion: reduce) {
+  .crystal-loader__logo,
+  .crystal-loader__glow {
+    animation: none;
+  }
+  .crystal-loader__dots i {
+    animation: none;
+    opacity: 0.6;
+  }
+  .crystal-loader__ring--inner {
+    animation-duration: 4.5s;
+  }
+  .crystal-loader__ring--outer {
+    animation-duration: 7s;
+  }
+}
+
+/* Kích thước logo mặc định theo biến thể (prop size ghi đè bằng inline style). */
+.crystal-loader--fullscreen {
+  --cl-logo: 120px;
+}
+.crystal-loader--overlay {
+  --cl-logo: 90px;
+}
+.crystal-loader--inline {
+  --cl-logo: 52px;
+}
+/* Mobile: thu nhỏ logo fullscreen/overlay một chút. */
+@media (max-width: 600px) {
+  .crystal-loader--fullscreen {
+    --cl-logo: 104px;
+  }
+  .crystal-loader--overlay {
+    --cl-logo: 80px;
+  }
+}
